@@ -19,7 +19,6 @@
       "@assets/*": ["./src/assets/*"],
       "@shared/*": ["./src/shared/*"],
       "@core/*": ["./src/core/*"]
-
     }
   },
   "angularCompilerOptions": {

@@ -12,10 +12,7 @@ interface LoginData {
 
 @Component({
   selector: 'app-auth-page',
-  imports: [
-    FormField,
-    MATERIAL_IMPORTS,
-  ],
+  imports: [FormField, MATERIAL_IMPORTS],
   templateUrl: './auth-page.html',
   styleUrls: ['./auth-page.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,7 +44,7 @@ export class AuthPage {
         error: (error) => {
           // Handle login error, e.g., show error message
           console.error('Login failed:', error);
-        }
+        },
       });
     });
   }

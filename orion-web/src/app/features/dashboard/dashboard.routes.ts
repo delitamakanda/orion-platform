@@ -1,8 +1,8 @@
-import { Routes } from "@angular/router";
+import { Routes } from '@angular/router';
 
 export const dashboardRoutes: Routes = [
-    {
-        path: "",
-        loadComponent: () => import('./pages/dashboard-page/dashboard-page').then(m => m.DashboardPage),
-    }
-]
+  {
+    path: '',
+    loadComponent: () => import('./pages/dashboard-page/dashboard-page').then((m) => m.DashboardPage),
+  },
+];
