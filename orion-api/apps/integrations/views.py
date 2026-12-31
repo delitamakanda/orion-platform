@@ -13,7 +13,7 @@ class SyncJobListAPIView(APIView):
     
 class SyncComplainsAPIView(APIView):
     def post(self, request):
-        sync_job = SyncJobService.run_sync()
+        sync_job = SyncJobService().run_sync_jobs()
         serializer = SyncJobSerializer(sync_job)
         return GenericResponse(data=serializer.data, status=status.HTTP_201_CREATED)
     
