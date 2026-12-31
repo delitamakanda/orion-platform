@@ -1,2 +1,4 @@
 # Agent (workflows agent-*)
 /.agent-out
+
+.idea/
