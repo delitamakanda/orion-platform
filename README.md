@@ -143,8 +143,17 @@ quand `DEBUG=True` ou `SEED_DEMO_USERS=1`, sans doublon ni réinitialisation des
 mots de passe existants) : `agent@orion.local`, `magistrat@orion.local`,
 `procureur@orion.local`, `admin@orion.local` — mot de passe `orion-demo-123`.
 
+Données factices (**local uniquement**) : `python manage.py seed_demo_data
+[--complaints N] [--seed S] [--reset]` crée N plaintes (50 par défaut, source
+`SEED-DEMO`, références `SEED-PLAINTE-000001…`) avec évaluations IA du provider `mock`
+et décisions de revue attribuées aux comptes magistrat/procureur (lancer
+`seed_demo_users` avant). Elle ne s'exécute que si `DEBUG=True` ou `SEED_DEMO_DATA=1`,
+est idempotente (la référence sert de clé) et déterministe avec `--seed`. `--reset`
+ne supprime que les données `SEED-DEMO`, jamais les plaintes importées.
+
 Le script `orion-api/docker/entrypoint.sh` enchaîne migrate → seed → synchronisation
-initiale des plaintes (seulement si aucune plainte, non bloquante) → runserver.
+initiale des plaintes puis données factices (seulement si aucune plainte, non bloquant)
+→ runserver.
 Il est prévu pour être utilisé comme point d'entrée du conteneur `orion-api`
 (voir « Dépannage »). La base SQLite peut être placée ailleurs via `DATABASE_PATH`
 (par ex. un volume Docker).
