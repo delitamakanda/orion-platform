@@ -6,7 +6,13 @@
 # Déclencheurs :
 #   - label `agent:ready` posé sur une issue
 #   - lancement manuel avec un numéro d'issue
-#   - toutes les 3 h : prend le plus ancien ticket `agent:ready` en attente
+#   - 3 fois par jour (7 h, 13 h, 19 h UTC) : prend le plus ancien ticket
+#     `agent:ready` en attente. Filet de sécurité seulement : le label suffit.
+#
+# Au réveil planifié ou manuel (sans numéro), `pick` récupère aussi les tickets
+# périmés : `agent:working` sans run `agent-implement` actif depuis plus de
+# 90 min (run annulé, runner arrêté, timeout). Ils passent en `agent:blocked`
+# avec un commentaire ; l'humain les relance en reposant `agent:ready`.
 #
 # Un seul ticket est traité à la fois (concurrence `agent-implement`).
 # L'agent ne merge jamais : la validation finale reste humaine.
@@ -21,7 +27,7 @@ on:
         description: 'Numéro de l’issue à implémenter (vide = prochain ticket agent:ready)'
         required: false
   schedule:
-    - cron: '17 */3 * * *'
+    - cron: '17 7,13,19 * * *'
 
 permissions:
   contents: read
@@ -31,7 +37,8 @@ jobs:
     if: github.event_name != 'issues' || github.event.label.name == 'agent:ready'
     runs-on: ubuntu-latest
     permissions:
-      issues: read
+      issues: write
+      actions: read
     outputs:
       issue: ${{ steps.pick.outputs.issue }}
     steps:
@@ -41,12 +48,50 @@ jobs:
           R: ${{ github.repository }}
           EVENT_ISSUE: ${{ github.event.issue.number }}
           INPUT_ISSUE: ${{ inputs.issue }}
+          WORKFLOW_URL: ${{ github.server_url }}/${{ github.repository }}/actions/workflows/agent-implement.yml
         run: |
           set -euo pipefail
+
+          # Nombre de runs agent-implement actifs (hors ce run) pour un statut donné.
+          count_runs() {
+            gh api "repos/$R/actions/workflows/agent-implement.yml/runs?status=$1&per_page=100" \
+              --jq "[.workflow_runs[].id | select(. != $GITHUB_RUN_ID)] | length"
+          }
+
+          # Ticket « agent:working » sans run actif depuis plus de 90 min (timeout du job + marge).
+          # Sans événement « labeled agent:working » trouvé, on le considère périmé.
+          is_stale() {
+            local since ts
+            since=$(gh api "repos/$R/issues/$1/events?per_page=100" \
+              --jq '[.[] | select(.event == "labeled" and .label.name == "agent:working")] | last | .created_at // ""')
+            [ -n "$since" ] || return 0
+            ts=$(date -u -d "$since" +%s)
+            [ $(( $(date -u +%s) - ts )) -gt 5400 ]
+          }
+
+          # Retire un ticket périmé de la file : il passe en « agent:blocked ».
+          recover() {
+            gh issue edit "$1" --remove-label agent:working --add-label agent:blocked
+            gh issue comment "$1" --body "<!-- agent-status -->
+          ⚠️ Le ticket était resté en \`agent:working\` sans run d’implémentation actif : le run a été interrompu (annulation, arrêt du runner ou timeout). Historique des runs : $WORKFLOW_URL
+          Pour relancer : corrige la spec si besoin, retire \`agent:blocked\` et repose \`agent:ready\`."
+            echo "Ticket #$1 périmé : passé en agent:blocked."
+          }
+
           n="${EVENT_ISSUE:-${INPUT_ISSUE:-}}"
           if [ -z "$n" ]; then
-            busy=$(gh api "repos/$R/issues?labels=agent%3Aworking&state=open" --jq 'length')
-            if [ "$busy" != "0" ]; then
+            active=$(( $(count_runs in_progress) + $(count_runs queued) ))
+            busy=0
+            working=$(gh api "repos/$R/issues?labels=agent%3Aworking&state=open&per_page=100" \
+              --jq '.[] | select(.pull_request | not) | .number')
+            for b in $working; do
+              if [ "$active" -eq 0 ] && is_stale "$b"; then
+                recover "$b"
+              else
+                busy=1
+              fi
+            done
+            if [ "$busy" -ne 0 ]; then
               echo "Un ticket est déjà en cours : rien à faire."
             else
               n=$(gh api "repos/$R/issues?labels=agent%3Aready&state=open&per_page=100&sort=created&direction=asc" \
@@ -340,12 +385,21 @@ jobs:
           🟠 PR brouillon #$PR : certaines vérifications échouent (détail dans la PR). Commente \`@claude\` dans la PR pour qu’il corrige, ou reprends la main."
           fi
 
-      - name: Signaler l’échec
-        if: failure()
+      # L'annulation utilisateur passe ici ; un arrêt brutal du runner ou un
+      # timeout n'exécute pas cette étape : c'est le filet de `pick` (ticket périmé).
+      - name: Signaler l’échec ou l’annulation
+        if: failure() || cancelled()
+        env:
+          JOB_STATUS: ${{ job.status }}
         run: |
+          if [ "$JOB_STATUS" = "cancelled" ]; then
+            reason="🛑 Run annulé avant la fin de l’implémentation."
+          else
+            reason="⚠️ L’agent a rencontré une erreur."
+          fi
           gh issue edit "$ISSUE" --remove-label agent:working --add-label agent:blocked || true
           gh issue comment "$ISSUE" --body "<!-- agent-status -->
-          ⚠️ L’agent a rencontré une erreur. Détails : $RUN_URL" || true
+          $reason Détails : $RUN_URL" || true
 
       - name: Synchroniser le board
         if: always()

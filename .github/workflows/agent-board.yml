@@ -1,7 +1,10 @@
 # Synchronise les issues avec le GitHub Project (board) à partir des labels.
 #   - à chaque changement d'une issue : met à jour sa carte
-#   - toutes les 6 h et en manuel : passe sur toutes les issues (rattrapage,
-#     et import initial du backlog dans le board)
+#   - une fois par jour (5 h 41 UTC, décalé des runs d'implémentation) et en
+#     manuel : passe sur toutes les issues (rattrapage, et import initial du
+#     backlog dans le board). Les changements de labels faits avec GITHUB_TOKEN
+#     (ex. récupération d'un ticket périmé) ne déclenchent pas ce workflow : le
+#     rattrapage quotidien ou un lancement manuel les répercute.
 #
 # Nécessite le secret AGENT_PROJECT_TOKEN (PAT classique, scopes `repo` +
 # `project`) et la variable AGENT_PROJECT_NUMBER. Sans eux, le job ne fait rien.
@@ -11,7 +14,7 @@ on:
   issues:
     types: [opened, reopened, closed, labeled, unlabeled]
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '41 5 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
