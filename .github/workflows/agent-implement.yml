@@ -125,11 +125,11 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       PLAYWRIGHT_MCP_VERSION: '0.0.84'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
@@ -137,7 +137,7 @@ jobs:
             orion-web/package-lock.json
             mock-system-api/package-lock.json
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
           cache: 'pip'
@@ -310,7 +310,7 @@ jobs:
       - name: Publier les captures
         id: artifact
         if: always() && steps.guard.outputs.skip == 'false'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agent-ui-issue-${{ env.ISSUE }}
           path: .agent-out/artifact/

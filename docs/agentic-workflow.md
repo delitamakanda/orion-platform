@@ -64,6 +64,16 @@ Un déplacement manuel d'une carte sans label agent n'est jamais écrasé. Si un
 colonne n'existe pas, la carte reste où elle est (un avertissement est loggé).
 Le premier lancement manuel importe tout le backlog existant dans le board.
 
+## Mises à jour des dépendances
+
+`.github/dependabot.yml` ouvre, chaque lundi à 6 h (Europe/Paris), au plus une
+PR groupée par écosystème : GitHub Actions, npm (`orion-web`,
+`mock-system-api`) et pip (`orion-api`). Chaque PR est libellée `dependencies`
++ `ci`/`npm`/`python` et suit la convention `chore(deps)`. Les PR déclenchent la
+CI existante (`django.yml`, `ci-angular.js.yml`). **Revue humaine avant merge.**
+Dependabot doit être activé dans les paramètres du dépôt (Insights → Dependency
+graph → Dependabot).
+
 ## Installation (une fois)
 
 1. **App Claude GitHub** : installe <https://github.com/apps/claude> sur ce

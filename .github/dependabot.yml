@@ -1,0 +1,64 @@
+# Mises à jour automatiques : une PR groupée par écosystème et par semaine
+# (lundi 06:00, Europe/Paris). Revue humaine avant tout merge.
+version: 2
+
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    groups:
+      github-actions:
+        patterns: ["*"]
+    labels: ["dependencies", "ci"]
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: npm
+    directory: /orion-web
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    groups:
+      npm-orion-web:
+        patterns: ["*"]
+    labels: ["dependencies", "npm"]
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: npm
+    directory: /mock-system-api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    groups:
+      npm-mock-system-api:
+        patterns: ["*"]
+    labels: ["dependencies", "npm"]
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: pip
+    directory: /orion-api
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Paris
+    groups:
+      pip-orion-api:
+        patterns: ["*"]
+    labels: ["dependencies", "python"]
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: chore(deps)
