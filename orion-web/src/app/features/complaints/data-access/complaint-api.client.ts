@@ -22,12 +22,10 @@ export class ComplaintApiClient {
         context: new HttpContext().set(SKIP_LOADING_INTERCEPTOR, true),
       })
       .pipe(
-        map(
-          (response): ComplaintPage => ({
-            results: response.data.results || [],
-            count: response.data.count ?? 0,
-          }),
-        ),
+        map((response): ComplaintPage => ({
+          results: response.data.results || [],
+          count: response.data.count ?? 0,
+        })),
       );
   }
 

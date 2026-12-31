@@ -20,7 +20,10 @@ export class PrioritizationApiClient {
     return this.api
       .get<{
         data: PriorityAssessment[];
-      }>(`${this.config.backendUrl}/prioritization/assessments/list/`, { params, context: new HttpContext().set(SKIP_LOADING_INTERCEPTOR, true) })
+      }>(`${this.config.backendUrl}/prioritization/assessments/list/`, {
+        params,
+        context: new HttpContext().set(SKIP_LOADING_INTERCEPTOR, true),
+      })
       .pipe(map(({ data }) => data || []));
   }
 

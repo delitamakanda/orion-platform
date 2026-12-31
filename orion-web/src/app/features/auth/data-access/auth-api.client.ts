@@ -6,22 +6,22 @@ import { AuthResponse } from '@app/features/auth/models/auth.model';
 
 @Service()
 export class AuthApiClient {
-    private readonly http = inject(HttpClient);
-    private readonly config = inject(API_CONFIG_TOKEN);
+  private readonly http = inject(HttpClient);
+  private readonly config = inject(API_CONFIG_TOKEN);
 
-    login(email: string, password: string) {
-        return this.http.post<AuthResponse>(`${this.config.backendUrl}/accounts/login/`, { email, password });
-    }
+  login(email: string, password: string) {
+    return this.http.post<AuthResponse>(`${this.config.backendUrl}/accounts/login/`, { email, password });
+  }
 
-    register(data: Record<string, string>) {
-        return this.http.post<AuthResponse>(`${this.config.backendUrl}/accounts/register/`, data);
-    }
+  register(data: Record<string, string>) {
+    return this.http.post<AuthResponse>(`${this.config.backendUrl}/accounts/register/`, data);
+  }
 
-    logout() {
-        return this.http.post(`${this.config.backendUrl}/accounts/logout/`, {});
-    }
+  logout() {
+    return this.http.post(`${this.config.backendUrl}/accounts/logout/`, {});
+  }
 
-    getUser() {
-        return this.http.get<User>(`${this.config.backendUrl}/accounts/me/`);
-    }
+  getUser() {
+    return this.http.get<User>(`${this.config.backendUrl}/accounts/me/`);
+  }
 }

@@ -4,43 +4,43 @@ import { firstValueFrom } from 'rxjs/internal/firstValueFrom';
 
 @Service()
 export class DashboardRepository {
-    private readonly api = inject(DashboardApiClient);
+  private readonly api = inject(DashboardApiClient);
 
-    readonly dashboardResource = resource({
-        loader: async () => {
-            return await firstValueFrom(this.api.findAll());
-        }
-    });
+  readonly dashboardResource = resource({
+    loader: async () => {
+      return await firstValueFrom(this.api.findAll());
+    },
+  });
 
-    readonly kpisResource = resource({
-        loader: async () => {
-            return await firstValueFrom(this.api.findAllKpis());
-        }
-    });
+  readonly kpisResource = resource({
+    loader: async () => {
+      return await firstValueFrom(this.api.findAllKpis());
+    },
+  });
 
-    readonly latestResource = resource({
-        loader: async () => {
-            return await firstValueFrom(this.api.findLatest());
-        }
-    });
+  readonly latestResource = resource({
+    loader: async () => {
+      return await firstValueFrom(this.api.findLatest());
+    },
+  });
 
-    get dashboards() {
-        return this.dashboardResource.value() ?? null;
-    }
+  get dashboards() {
+    return this.dashboardResource.value() ?? null;
+  }
 
-    get kpis() {
-        return this.kpisResource.value() ?? null;
-    }
-    
-    get latest() {
-        return this.latestResource.value() ?? [];
-    }
+  get kpis() {
+    return this.kpisResource.value() ?? null;
+  }
 
-    get isLoading() {
-        return this.dashboardResource.isLoading() || this.kpisResource.isLoading() || this.latestResource.isLoading();
-    }
+  get latest() {
+    return this.latestResource.value() ?? [];
+  }
 
-    get error() {
-        return this.dashboardResource.error() || this.kpisResource.error() || this.latestResource.error();
-    }
+  get isLoading() {
+    return this.dashboardResource.isLoading() || this.kpisResource.isLoading() || this.latestResource.isLoading();
+  }
+
+  get error() {
+    return this.dashboardResource.error() || this.kpisResource.error() || this.latestResource.error();
+  }
 }
